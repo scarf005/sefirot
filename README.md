@@ -4,12 +4,11 @@ A blue archive story tracker and visualizer.
 
 ## Run
 
-You need to have Deno v2.0.0 or later installed to run this repo.
-
-Start a dev server:
+Install Node 24 or later and pnpm, then start a dev server:
 
 ```
-$ deno task dev
+$ pnpm install
+$ pnpm dev
 ```
 
 ## Data
@@ -17,8 +16,8 @@ $ deno task dev
 `src/data/blue-archive-story-order.jsonc` is crawled from namu.wiki, which blocks GitHub-hosted runners. A systemd user timer on a maintainer machine crawls weekly and publishes the result as a `data-YYYY-MM-DD` GitHub release; publishing triggers the deploy.
 
 ```
-$ deno task crawl            # crawl into src/data/ by hand
-$ deno task publish-data     # crawl and publish a release if the data changed
+$ pnpm crawl            # crawl into src/data/ by hand
+$ pnpm publish-data     # crawl and publish a release if the data changed
 ```
 
 Install the timer (adjust `WorkingDirectory` in the service if the clone is elsewhere; needs `gh auth login` and Playwright's Chromium):
@@ -35,7 +34,7 @@ $ systemctl --user enable --now sefirot-data.timer
 UI text uses [Lingui](https://lingui.dev) with Korean as the source language. Edit the `en` and `ja` translations in `src/locales/*.po`, then update the catalogs after changing UI text:
 
 ```
-$ deno task i18n
+$ pnpm i18n
 ```
 
 The crawl adds `l10n.en` and `l10n.ja` to events, groups and main volumes: names from [SchaleDB](https://schaledb.com), English summaries and banner PNGs from [Blue Archive Wiki](https://bluearchive.wiki). No source has Japanese summaries, so the Japanese view shows the Korean one.
@@ -46,7 +45,7 @@ The crawl adds `l10n.en` and `l10n.ja` to events, groups and main volumes: names
 
 Setup:
 
-1. Create the Pages project: `deno run -A npm:wrangler pages project create sefirot --production-branch main`
+1. Create the Pages project: `pnpm exec wrangler pages project create sefirot --production-branch main`
 2. Add repository secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` (Account › Cloudflare Pages › Edit).
 
 ## Disclaimer
