@@ -10,7 +10,7 @@ const count = (text: string, pattern: RegExp) =>
 export const isKoreanText = (text: string) => {
   const letters = count(text, letter)
   if (letters === 0 || count(text, hangul) * 2 <= letters) return false
-  return text.split(/[.!?。！？\n]+/u).every((sentence) =>
-    !kana.test(sentence) || count(sentence, hangul) > 0
-  )
+  return text
+    .split(/[.!?。！？\n]+/u)
+    .every((sentence) => !kana.test(sentence) || count(sentence, hangul) > 0)
 }

@@ -23,4 +23,4 @@ export const adjacentVisibleId = (
 export const selectionAfterFilter = (
   visibleIds: readonly string[],
   currentId: string,
-) => visibleIds.includes(currentId) ? currentId : visibleIds[0] ?? currentId
+) => (visibleIds.includes(currentId) ? currentId : (visibleIds[0] ?? currentId))

@@ -35,20 +35,20 @@
 .story-visualizer::after {
   background:
     repeating-linear-gradient(
-    0deg,
-    transparent 0 138px,
-    var(--ba-pattern) 138px 140px
-  ),
+      0deg,
+      transparent 0 138px,
+      var(--ba-pattern) 138px 140px
+    ),
     repeating-linear-gradient(
-    60deg,
-    transparent 0 138px,
-    var(--ba-pattern) 138px 140px
-  ),
+      60deg,
+      transparent 0 138px,
+      var(--ba-pattern) 138px 140px
+    ),
     repeating-linear-gradient(
-    120deg,
-    transparent 0 138px,
-    var(--ba-pattern) 138px 140px
-  );
+      120deg,
+      transparent 0 138px,
+      var(--ba-pattern) 138px 140px
+    );
 }
 
 :focus-visible {
@@ -592,8 +592,8 @@
 
 .story-node.selected {
   filter: drop-shadow(0 0 1.5px var(--ba-yellow))
-    drop-shadow(0 0 1.5px var(--ba-yellow)) drop-shadow(0 0 5px
-    var(--ba-yellow));
+    drop-shadow(0 0 1.5px var(--ba-yellow))
+    drop-shadow(0 0 5px var(--ba-yellow));
 }
 
 .node-select:focus-visible {
@@ -1113,7 +1113,7 @@
     padding: 0;
     background:
       linear-gradient(var(--ba-line), var(--ba-line)) center / 40px 4px
-      no-repeat,
+        no-repeat,
       var(--ba-surface);
     cursor: pointer;
   }

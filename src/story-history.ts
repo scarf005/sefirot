@@ -42,9 +42,11 @@ export const parseStoryHistory = (
 ) => new Set(validStoryIds(stringStoryIds(JSON.parse(source)), validIds))
 
 export const serializeStoryHistory = (readItemIds: Iterable<string>) => {
-  return `${
-    JSON.stringify({ readItemIds: [...new Set(readItemIds)].sort() }, null, 2)
-  }\n`
+  return `${JSON.stringify(
+    { readItemIds: [...new Set(readItemIds)].sort() },
+    null,
+    2,
+  )}\n`
 }
 
 export const loadStoryHistory = ({
