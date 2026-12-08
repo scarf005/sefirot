@@ -1,5 +1,4 @@
-/// <reference lib="deno.ns" />
-
+import { test } from "vite-plus/test"
 import { assertEquals } from "@std/assert"
 import {
   importanceOf,
@@ -25,7 +24,7 @@ const story = (item: Partial<StoryItem>): StoryItem => {
   }
 }
 
-Deno.test("classifies representative story lanes", () => {
+test("classifies representative story lanes", () => {
   assertEquals(
     laneForItem(story({ kind: "메인", label: "프롤로그" })).id,
     "main",
@@ -62,7 +61,7 @@ Deno.test("classifies representative story lanes", () => {
   )
 })
 
-Deno.test("sizes main stories larger than event stories and event stories larger than group stories", () => {
+test("sizes main stories larger than event stories and event stories larger than group stories", () => {
   assertEquals(
     nodeSize(story({ kind: "메인" })).width >
       nodeSize(story({ kind: "이벤트" })).width,
@@ -75,7 +74,7 @@ Deno.test("sizes main stories larger than event stories and event stories larger
   )
 })
 
-Deno.test("reads the importance mark from story notes", () => {
+test("reads the importance mark from story notes", () => {
   const marked = (note: string) => importanceOf(story({ notes: [note] }))
   assertEquals(marked("중요도: 상 | 메인 스토리와 직결"), "상")
   assertEquals(marked("중요도: 중하 | 수영복 이벤트."), "중하")
@@ -84,7 +83,7 @@ Deno.test("reads the importance mark from story notes", () => {
   assertEquals(importanceOf(story({ notes: [] })), undefined)
 })
 
-Deno.test("only explicit low marks count as minor", () => {
+test("only explicit low marks count as minor", () => {
   const minor = (notes: string[]) => isMinorStory(story({ notes }))
   assertEquals(minor(["중요도: 하 | 연관성 적음"]), true)
   assertEquals(minor(["중요도: 중하 | 연관성 적음"]), true)
@@ -93,7 +92,7 @@ Deno.test("only explicit low marks count as minor", () => {
   assertEquals(minor([]), false)
 })
 
-Deno.test("isUnreleasedInKorea is true without a global date or before it", () => {
+test("isUnreleasedInKorea is true without a global date or before it", () => {
   assertEquals(
     isUnreleasedInKorea({ release: { global: [] } }, "2026-10-13"),
     true,
@@ -105,7 +104,7 @@ Deno.test("isUnreleasedInKorea is true without a global date or before it", () =
   )
 })
 
-Deno.test("isUnreleasedInKorea is false from the global release day on", () => {
+test("isUnreleasedInKorea is false from the global release day on", () => {
   assertEquals(
     isUnreleasedInKorea({ release: { global: ["2026-10-13"] } }, "2026-10-13"),
     false,

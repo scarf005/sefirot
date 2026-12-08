@@ -1,6 +1,9 @@
-#!/usr/bin/env -S deno run -A
-/// <reference lib="deno.ns" />
+#!/usr/bin/env node
 
+import { execFile, spawn } from "node:child_process"
+import { mkdir, mkdtemp, readFile } from "node:fs/promises"
+import { homedir } from "node:os"
+import { promisify } from "node:util"
 import { parse } from "@std/jsonc"
 
 const TAG_PREFIX = "data-"
@@ -10,19 +13,28 @@ const MIN_ITEM_RATIO = 0.9
 
 type StoryData = { generatedAt: string; items: unknown[] }
 
+const exec = promisify(execFile)
+
 const run = async (cmd: string, args: string[]) => {
-  const { success, stdout, stderr } = await new Deno.Command(cmd, {
-    args,
-    stdout: "piped",
-    stderr: "piped",
-  }).output()
-  const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
-  if (!success) throw new Error(`${cmd} ${args.join(" ")}\n${text(stderr)}`)
-  return text(stdout)
+  try {
+    return (await exec(cmd, args)).stdout
+  } catch (error) {
+    const { stderr } = error as { stderr: string }
+    throw new Error(`${cmd} ${args.join(" ")}\n${stderr}`, { cause: error })
+  }
 }
 
+const crawl = (output: string) =>
+  new Promise<number | null>((resolve, reject) =>
+    spawn(process.execPath, ["scripts/crawl-data.ts", "--output", output], {
+      stdio: "inherit",
+    })
+      .on("error", reject)
+      .on("close", resolve),
+  )
+
 const read = async (path: string) =>
-  parse(await Deno.readTextFile(path)) as StoryData
+  parse(await readFile(path, "utf8")) as StoryData
 
 const comparable = ({ items }: StoryData) => JSON.stringify(items)
 
@@ -30,17 +42,16 @@ const latestRelease = async () => {
   const releases: { tagName: string }[] = JSON.parse(
     await run("gh", ["release", "list", "--json", "tagName", "--limit", "50"]),
   )
-  return releases.map((release) => release.tagName)
+  return releases
+    .map((release) => release.tagName)
     .filter((tag) => tag.startsWith(TAG_PREFIX))
-    .sort().at(-1)
+    .sort()
+    .at(-1)
 }
 
 const publish = async (dir: string) => {
   const output = `${dir}/${ASSET}`
-  const crawl = await new Deno.Command("deno", {
-    args: ["run", "-A", "scripts/crawl-data.ts", "--output", output],
-  }).spawn().status
-  if (!crawl.success) throw new Error("Crawl failed")
+  if ((await crawl(output)) !== 0) throw new Error("Crawl failed")
   const fresh = await read(output)
 
   const tag = await latestRelease()
@@ -83,11 +94,9 @@ const publish = async (dir: string) => {
 
 const main = async () => {
   // gio trash cannot handle /tmp, so keep scratch space in the XDG cache.
-  const cache = `${
-    Deno.env.get("XDG_CACHE_HOME") ?? `${Deno.env.get("HOME")}/.cache`
-  }/sefirot`
-  await Deno.mkdir(cache, { recursive: true })
-  const dir = await Deno.makeTempDir({ dir: cache, prefix: "publish-" })
+  const cache = `${process.env.XDG_CACHE_HOME ?? `${homedir()}/.cache`}/sefirot`
+  await mkdir(cache, { recursive: true })
+  const dir = await mkdtemp(`${cache}/publish-`)
   try {
     await publish(dir)
   } finally {

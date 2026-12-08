@@ -1,0 +1,41 @@
+{
+  "name": "sefirot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "test": "vp test run",
+    "check": "vp check",
+    "crawl": "node scripts/crawl-data.ts",
+    "i18n": "lingui extract --clean --workers 1",
+    "publish-data": "node scripts/publish-data.ts",
+    "use-newer-data": "node scripts/use-newer-data.ts"
+  },
+  "dependencies": {
+    "@lingui/core": "^6.10.1",
+    "@preact/signals": "^2.3.1",
+    "@std/jsonc": "jsr:^1.0.3",
+    "d3": "^7.9.0",
+    "preact": "^10.28.0"
+  },
+  "devDependencies": {
+    "@lingui/babel-plugin-lingui-macro": "^6.10.1",
+    "@lingui/cli": "^6.10.1",
+    "@lingui/conf": "^6.10.1",
+    "@lingui/format-po": "^6.10.1",
+    "@lingui/vite-plugin": "^6.10.1",
+    "@preact/preset-vite": "^2.10.2",
+    "@std/assert": "jsr:^1.0.19",
+    "@types/d3": "^7.4.3",
+    "@types/node": "^24.0.0",
+    "node-html-parser": "^6.1.13",
+    "playwright-core": "^1.63.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "wrangler": "4.105.0"
+  },
+  "packageManager": "pnpm@10.33.0"
+}
