@@ -84,9 +84,10 @@ const collectTreeItems = (node: StoryTreeNode): StoryItem[] => {
   ]
 }
 const treeOrderedItems = collectTreeItems(storyOrder.tree)
-const orderedItems = treeOrderedItems.length > 0
-  ? treeOrderedItems
-  : storyOrder.items.slice().sort((a, b) => a.order - b.order)
+const orderedItems =
+  treeOrderedItems.length > 0
+    ? treeOrderedItems
+    : storyOrder.items.slice().sort((a, b) => a.order - b.order)
 const kindOptions = ["전체", ...new Set(orderedItems.map((item) => item.kind))]
 
 // Data values stay Korean; these map them to the viewer's language.
@@ -123,10 +124,8 @@ const segmentMessages: Record<string, MessageDescriptor> = {
   "최종편 이후~데카그라마톤": msg`최종편 이후~데카그라마톤`,
   "2부": msg`2부`,
 }
-const translated = (
-  messages: Record<string, MessageDescriptor>,
-  key: string,
-) => messages[key] ? i18n._(messages[key]) : key
+const translated = (messages: Record<string, MessageDescriptor>, key: string) =>
+  messages[key] ? i18n._(messages[key]) : key
 const laneLabel = (item: StoryItem) =>
   translated(laneMessages, laneForItem(item).id)
 // Stands in for the link inside a sentence, so translators keep word order.
@@ -162,11 +161,10 @@ const loadSetting = (key: string, fallback: string) => {
 }
 
 const zoomLevels = [1, 0.75, 0.5]
-const phoneScreen = globalThis.matchMedia?.("(max-width: 980px)").matches ??
-  false
-const savedZoom = Number(
-  loadSetting("sefirot-graph-zoom", phoneScreen ? "75" : "100"),
-) / 100
+const phoneScreen =
+  globalThis.matchMedia?.("(max-width: 980px)").matches ?? false
+const savedZoom =
+  Number(loadSetting("sefirot-graph-zoom", phoneScreen ? "75" : "100")) / 100
 
 const selectedKind = signal("전체")
 const searchText = signal("")
@@ -174,8 +172,12 @@ const hideMinor = signal(false)
 const readItemIds = signal<ReadonlySet<string>>(loadReadItemIds())
 // Opening the page picks up where the reader left off.
 const selectedItemId = signal(
-  nextUnreadId(orderedItems.map((item) => item.id), readItemIds.value) ??
-    orderedItems[0]?.id ?? "",
+  nextUnreadId(
+    orderedItems.map((item) => item.id),
+    readItemIds.value,
+  ) ??
+    orderedItems[0]?.id ??
+    "",
 )
 const settingsOpen = signal(false)
 const historyStatus = signal("")
@@ -224,24 +226,26 @@ const filteredItems = computed(() => {
   const query = searchText.value.trim().toLocaleLowerCase()
   return orderedItems.filter((item) => {
     if (hideMinor.value && isMinorStory(item)) return false
-    const matchesKind = selectedKind.value === "전체" ||
-      item.kind === selectedKind.value
+    const matchesKind =
+      selectedKind.value === "전체" || item.kind === selectedKind.value
     const shown = view(item)
-    const matchesQuery = query.length === 0 || [
-      shown.label,
-      item.label,
-      item.segmentName,
-      translated(segmentMessages, item.segmentName),
-      item.kind,
-      translated(kindMessages, item.kind),
-      shown.series,
-      item.series,
-      shown.chapter,
-      item.chapter,
-      item.episodes,
-      laneForItem(item).label,
-      laneLabel(item),
-    ].some((value) => value.toLocaleLowerCase().includes(query))
+    const matchesQuery =
+      query.length === 0 ||
+      [
+        shown.label,
+        item.label,
+        item.segmentName,
+        translated(segmentMessages, item.segmentName),
+        item.kind,
+        translated(kindMessages, item.kind),
+        shown.series,
+        item.series,
+        shown.chapter,
+        item.chapter,
+        item.episodes,
+        laneForItem(item).label,
+        laneLabel(item),
+      ].some((value) => value.toLocaleLowerCase().includes(query))
     return matchesKind && matchesQuery
   })
 })
@@ -279,9 +283,10 @@ const graphNodeLines = (item: StoryItem) => {
     }
   }
   if (item.kind !== "메인") return { title: item.title }
-  const series = item.series === item.chapter
-    ? item.episodes
-    : `${item.series} · ${item.episodes}`
+  const series =
+    item.series === item.chapter
+      ? item.episodes
+      : `${item.series} · ${item.episodes}`
   return { series, title: item.chapter }
 }
 
@@ -306,7 +311,7 @@ const releaseRows = (item: StoryItem) => {
     [t`한국어 더빙`, item.release.krDub],
   ]
   return rows.flatMap(([label, values]) =>
-    values && values.length > 0 ? [[label, values.join(", ")]] : []
+    values && values.length > 0 ? [[label, values.join(", ")]] : [],
   )
 }
 
@@ -329,10 +334,10 @@ const storyGraph = computed(() =>
   layoutStoryGraph(filteredItems.value, {
     collapsedLaneIds: hiddenLanes.value,
     lanePitch: narrowLanes.value ? narrowLanePitch : normalLanePitch,
-  })
+  }),
 )
 const visibleItemIds = computed(() =>
-  storyGraph.value.nodes.map((node) => node.id)
+  storyGraph.value.nodes.map((node) => node.id),
 )
 
 // Read counts per school over every story, regardless of filters.
@@ -386,17 +391,26 @@ const centerInPanel = (
   // A pinned main lane covers the left edge for every other card.
   const coveredLeft = node.closest(".main-layer")
     ? 0
-    : panel.querySelector(".main-layer.pinned")?.getBoundingClientRect()
-      .width ?? 0
+    : (panel.querySelector(".main-layer.pinned")?.getBoundingClientRect()
+        .width ?? 0)
   const visibleWidth = panel.clientWidth - coveredLeft
-  const fitsHorizontally = nodeBox.left >= panelBox.left + coveredLeft &&
+  const fitsHorizontally =
+    nodeBox.left >= panelBox.left + coveredLeft &&
     nodeBox.right <= panelBox.left + panel.clientWidth
   panel.scrollTo({
-    top: panel.scrollTop + nodeBox.top - panelBox.top - headingHeight -
+    top:
+      panel.scrollTop +
+      nodeBox.top -
+      panelBox.top -
+      headingHeight -
       (visibleHeight - nodeBox.height) / 2,
-    left: fitsHorizontally ? panel.scrollLeft : panel.scrollLeft +
-      nodeBox.left - panelBox.left - coveredLeft -
-      (visibleWidth - nodeBox.width) / 2,
+    left: fitsHorizontally
+      ? panel.scrollLeft
+      : panel.scrollLeft +
+        nodeBox.left -
+        panelBox.left -
+        coveredLeft -
+        (visibleWidth - nodeBox.width) / 2,
     behavior: instant || prefersReducedMotion() ? "auto" : "smooth",
   })
 }
@@ -448,12 +462,14 @@ const keyboardSteps: Record<string, 1 | -1> = {
   k: -1,
 }
 
-const selectedItem = computed(() =>
-  itemsById.get(selectedItemId.value) ?? filteredItems.value[0] ??
-    orderedItems[0]
+const selectedItem = computed(
+  () =>
+    itemsById.get(selectedItemId.value) ??
+    filteredItems.value[0] ??
+    orderedItems[0],
 )
 
-const readStateLabel = (isRead: boolean) => isRead ? t`읽음` : t`안 읽음`
+const readStateLabel = (isRead: boolean) => (isRead ? t`읽음` : t`안 읽음`)
 
 const persistReadItemIds = (ids: ReadonlySet<string>) => {
   const storage = getHistoryStorage()
@@ -537,10 +553,11 @@ export const App = () => {
   const shownItem = view(currentItem)
   const currentItemRead = readItemIds.value.has(currentItem.id)
   const currentLines = storyLines(shownItem)
-  const summary = shownItem.summary &&
-      (locale.value !== "ko" || isKoreanText(shownItem.summary))
-    ? shownItem.summary
-    : undefined
+  const summary =
+    shownItem.summary &&
+    (locale.value !== "ko" || isKoreanText(shownItem.summary))
+      ? shownItem.summary
+      : undefined
   const { read: readCount, total: totalCount } = progress.value
   const treeRef = useRef<HTMLElement>(null)
   const keyboardMoved = useRef(false)
@@ -553,9 +570,13 @@ export const App = () => {
       }
       const step = keyboardSteps[event.key]
       if (
-        !step || event.altKey || event.ctrlKey || event.metaKey ||
+        !step ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
         isTypingTarget(event.target)
-      ) return
+      )
+        return
       event.preventDefault()
       keyboardMoved.current = true
       moveSelection(step)
@@ -565,7 +586,8 @@ export const App = () => {
       if (
         settingsOpen.value &&
         !(event.target instanceof Element && event.target.closest(".settings"))
-      ) settingsOpen.value = false
+      )
+        settingsOpen.value = false
     }
     globalThis.addEventListener("keydown", onKeyDown)
     globalThis.addEventListener("pointerdown", onPointerDown)
@@ -588,26 +610,27 @@ export const App = () => {
   }, [scrollTick.value])
 
   const sourceNotice =
-    t`스토리 순서와 메모는 ${linkMarker}(CC BY-NC-SA 2.0 KR)에서 가져왔습니다. 권리자 요청시 해당 자료를 내리겠습니다.`
-      .split(linkMarker)
+    t`스토리 순서와 메모는 ${linkMarker}(CC BY-NC-SA 2.0 KR)에서 가져왔습니다. 권리자 요청시 해당 자료를 내리겠습니다.`.split(
+      linkMarker,
+    )
   const zoom = graphZoom.value
   const graphHeight = graph.height - graphTopOffset
-  const mainColumn = graph.lanes.find((column) =>
-    column.lane.id === "main" && !column.collapsed
+  const mainColumn = graph.lanes.find(
+    (column) => column.lane.id === "main" && !column.collapsed,
   )
   // Main cards are wider than their column; the layer keeps room for them
   // and for the selection glow.
   const mainRight = mainColumn
     ? Math.max(
-      mainColumn.center + mainColumn.width / 2,
-      ...graph.nodes.filter((node) => node.lane.id === "main")
-        .map((node) => node.x + node.width + 8),
-    )
+        mainColumn.center + mainColumn.width / 2,
+        ...graph.nodes
+          .filter((node) => node.lane.id === "main")
+          .map((node) => node.x + node.width + 8),
+      )
     : 0
   // Zoomed out, lanes are too close for names, so headings keep emblem and count.
   const compactHeadings =
-    (narrowLanes.value ? narrowLanePitch : normalLanePitch) *
-        zoom < 150
+    (narrowLanes.value ? narrowLanePitch : normalLanePitch) * zoom < 150
 
   const laneHeading = (column: LaneColumn, left?: number) => {
     const { lane, collapsed } = column
@@ -737,15 +760,14 @@ export const App = () => {
         {/* Phones fold search and filters behind this toggle. */}
         <button
           class={`filter-toggle ${
-            searchText.value || selectedKind.value !== "전체" ||
-              hideMinor.value
+            searchText.value || selectedKind.value !== "전체" || hideMinor.value
               ? "active"
               : ""
           }`}
           type="button"
           aria-label={t`필터`}
           aria-expanded={filtersOpen.value}
-          onClick={() => filtersOpen.value = !filtersOpen.value}
+          onClick={() => (filtersOpen.value = !filtersOpen.value)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.74 4.74-1.41 1.41-4.74-4.74A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" />
@@ -825,7 +847,7 @@ export const App = () => {
             type="button"
             aria-label={t`설정`}
             aria-expanded={settingsOpen.value}
-            onClick={() => settingsOpen.value = !settingsOpen.value}
+            onClick={() => (settingsOpen.value = !settingsOpen.value)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M10.3 2h3.4l.5 2.6 1.7.7 2.2-1.5 2.4 2.4-1.5 2.2.7 1.7 2.6.5v3.4l-2.6.5-.7 1.7 1.5 2.2-2.4 2.4-2.2-1.5-1.7.7-.5 2.6h-3.4l-.5-2.6-1.7-.7-2.2 1.5-2.4-2.4 1.5-2.2-.7-1.7L2 13.7v-3.4l2.6-.5.7-1.7-1.5-2.2 2.4-2.4 2.2 1.5 1.7-.7zM12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z" />
@@ -872,7 +894,8 @@ export const App = () => {
                   type="checkbox"
                   checked={hideSpoilers.value}
                   onChange={(event) =>
-                    setHideSpoilers(event.currentTarget.checked)}
+                    setHideSpoilers(event.currentTarget.checked)
+                  }
                 />
                 {t`안 읽은 줄거리 가리기`}
               </label>
@@ -897,16 +920,14 @@ export const App = () => {
                   <button
                     type="button"
                     aria-pressed={!narrowLanes.value}
-                    onClick={() =>
-                      setNarrowLanes(false)}
+                    onClick={() => setNarrowLanes(false)}
                   >
                     {t`보통`}
                   </button>
                   <button
                     type="button"
                     aria-pressed={narrowLanes.value}
-                    onClick={() =>
-                      setNarrowLanes(true)}
+                    onClick={() => setNarrowLanes(true)}
                   >
                     {t`좁게`}
                   </button>
@@ -916,25 +937,18 @@ export const App = () => {
                 <input
                   type="checkbox"
                   checked={pinMain.value}
-                  onChange={(event) =>
-                    setPinMain(event.currentTarget.checked)}
+                  onChange={(event) => setPinMain(event.currentTarget.checked)}
                 />
                 {t`메인 스토리 고정`}
               </label>
-              <p role="status">
-                {historyStatus.value}
-              </p>
+              <p role="status">{historyStatus.value}</p>
             </div>
           )}
         </div>
       </header>
 
       <section class="content-grid">
-        <section
-          class="tree-panel"
-          ref={treeRef}
-          aria-label={t`스토리 순서`}
-        >
+        <section class="tree-panel" ref={treeRef} aria-label={t`스토리 순서`}>
           {graph.nodes.length === 0 && (
             <p class="empty-state" role="status">{t`결과 없음`}</p>
           )}
@@ -957,9 +971,9 @@ export const App = () => {
                 {laneHeading(mainColumn)}
               </div>
             )}
-            {graph.lanes.filter((column) => column !== mainColumn).map((
-              column,
-            ) => laneHeading(column, column.center * zoom))}
+            {graph.lanes
+              .filter((column) => column !== mainColumn)
+              .map((column) => laneHeading(column, column.center * zoom))}
           </div>
           <div
             class="graph-layers"
@@ -980,14 +994,16 @@ export const App = () => {
               {arrowMarkers(["lane", "branch"])}
               <g class="links">
                 {/* Branches first so lane links cover their stems. */}
-                {(["branch", "lane"] as const).flatMap((kind) =>
-                  graph.links.filter((link) => link.kind === kind)
-                ).map(linkView)}
+                {(["branch", "lane"] as const)
+                  .flatMap((kind) =>
+                    graph.links.filter((link) => link.kind === kind),
+                  )
+                  .map(linkView)}
               </g>
               <g class="nodes">
-                {graph.nodes.filter((node) => node.lane.id !== "main").map(
-                  nodeView,
-                )}
+                {graph.nodes
+                  .filter((node) => node.lane.id !== "main")
+                  .map(nodeView)}
               </g>
             </svg>
             {/* The main lane is its own layer so it can stay pinned left. */}
@@ -1002,14 +1018,14 @@ export const App = () => {
               >
                 {arrowMarkers(["main"])}
                 <g class="links">
-                  {graph.links.filter((link) => link.kind === "main").map(
-                    linkView,
-                  )}
+                  {graph.links
+                    .filter((link) => link.kind === "main")
+                    .map(linkView)}
                 </g>
                 <g class="nodes">
-                  {graph.nodes.filter((node) => node.lane.id === "main").map(
-                    nodeView,
-                  )}
+                  {graph.nodes
+                    .filter((node) => node.lane.id === "main")
+                    .map(nodeView)}
                 </g>
               </svg>
             )}
@@ -1026,7 +1042,7 @@ export const App = () => {
             type="button"
             aria-label={sheetCollapsed.value ? t`펼치기` : t`접기`}
             aria-expanded={!sheetCollapsed.value}
-            onClick={() => sheetCollapsed.value = !sheetCollapsed.value}
+            onClick={() => (sheetCollapsed.value = !sheetCollapsed.value)}
           />
           <div class="detail-heading">
             <span class={`kind-pill ${kindClass(currentItem.kind)}`}>
@@ -1053,21 +1069,21 @@ export const App = () => {
           >
             {currentItemRead ? t`읽음 해제` : t`읽음 표시`}
           </button>
-          {summary && (
-            hideSpoilers.value && !currentItemRead &&
-              revealedSummaryId.value !== currentItem.id
-              ? (
-                <button
-                  class="detail-summary spoiler"
-                  type="button"
-                  onClick={() => revealedSummaryId.value = currentItem.id}
-                >
-                  <span aria-hidden="true">{summary}</span>
-                  <strong>{t`줄거리 보기`}</strong>
-                </button>
-              )
-              : <p class="detail-summary">{summary}</p>
-          )}
+          {summary &&
+            (hideSpoilers.value &&
+            !currentItemRead &&
+            revealedSummaryId.value !== currentItem.id ? (
+              <button
+                class="detail-summary spoiler"
+                type="button"
+                onClick={() => (revealedSummaryId.value = currentItem.id)}
+              >
+                <span aria-hidden="true">{summary}</span>
+                <strong>{t`줄거리 보기`}</strong>
+              </button>
+            ) : (
+              <p class="detail-summary">{summary}</p>
+            ))}
           <dl>
             {importanceOf(currentItem) && (
               <div>
@@ -1087,12 +1103,13 @@ export const App = () => {
             </div>
             {(releaseRows(currentItem).length > 0
               ? releaseRows(currentItem)
-              : [[t`공개일`, "-"]]).map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
+              : [[t`공개일`, "-"]]
+            ).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
           {currentItem.links.length > 0 && (
             <div class="detail-links">
@@ -1120,8 +1137,7 @@ export const App = () => {
               </a>
             </span>
             <p class="disclaimer">
-              {t`블루 아카이브 © 2021 NEXON Korea Corp. & NEXON Games Co., Ltd. 게임 이미지와 텍스트의 권리는 각 권리자에게 있습니다. 이 사이트는 팬이 만든 비공식 비영리 사이트이며 넥슨, NEXON Games, Yostar와 관련이 없습니다.`}
-              {" "}
+              {t`블루 아카이브 © 2021 NEXON Korea Corp. & NEXON Games Co., Ltd. 게임 이미지와 텍스트의 권리는 각 권리자에게 있습니다. 이 사이트는 팬이 만든 비공식 비영리 사이트이며 넥슨, NEXON Games, Yostar와 관련이 없습니다.`}{" "}
               {sourceNotice[0]}
               <a href="https://namu.wiki" target="_blank" rel="noreferrer">
                 {t`나무위키`}

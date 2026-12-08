@@ -1,5 +1,4 @@
-/// <reference lib="deno.ns" />
-
+import { test } from "vite-plus/test"
 import { assertEquals } from "@std/assert"
 import { parse } from "node-html-parser"
 import {
@@ -79,15 +78,18 @@ const fixtureHtml = /*html*/ `
 </table>
 `
 
-Deno.test("builds story data from namuwiki tables", () => {
+test("builds story data from namuwiki tables", () => {
   const data = buildData(fixtureHtml, "https://namu.wiki/w/source")
 
-  assertEquals(data.items.map((item) => item.label), [
-    "Vol.1 대책위원회 편 / 1장 대책위원회의 기묘한 하루 · 1~20",
-    "Vol.1 대책위원회 편 / 2장 잃은 것과 놓지 않은 것 · 전반 1~10",
-    "순백의 예고장 · 1~16",
-    "ON AIR : 게헨나 · 1~2",
-  ])
+  assertEquals(
+    data.items.map((item) => item.label),
+    [
+      "Vol.1 대책위원회 편 / 1장 대책위원회의 기묘한 하루 · 1~20",
+      "Vol.1 대책위원회 편 / 2장 잃은 것과 놓지 않은 것 · 전반 1~10",
+      "순백의 예고장 · 1~16",
+      "ON AIR : 게헨나 · 1~2",
+    ],
+  )
   assertEquals(data.items[0].release, {
     japan: ["2021-02-04"],
     global: ["2021-11-09"],
@@ -102,14 +104,13 @@ Deno.test("builds story data from namuwiki tables", () => {
       url: "https://namu.wiki/w/Series#Chapter1",
     },
   ])
-  assertEquals(data.tree.children?.map((segment) => segment.children?.length), [
-    2,
-    1,
-    1,
-  ])
+  assertEquals(
+    data.tree.children?.map((segment) => segment.children?.length),
+    [2, 1, 1],
+  )
 })
 
-Deno.test("writes jsonc with Deno jsonc trailing commas", () => {
+test("writes jsonc with trailing commas", () => {
   assertEquals(
     stringifyJsonc({ items: [{ id: "story-001" }] }),
     `{
@@ -123,7 +124,7 @@ Deno.test("writes jsonc with Deno jsonc trailing commas", () => {
   )
 })
 
-Deno.test("splits KR dubbing dates out of global releases", () => {
+test("splits KR dubbing dates out of global releases", () => {
   assertEquals(
     releaseFrom(
       "2026. 01. 20. 최종화 2026. 01. 27.",
@@ -137,7 +138,7 @@ Deno.test("splits KR dubbing dates out of global releases", () => {
   )
 })
 
-Deno.test("normalizes names across punctuation, width and case", () => {
+test("normalizes names across punctuation, width and case", () => {
   assertEquals(
     normalizeName("Sheside Outside!"),
     normalizeName("Sheside outside"),
@@ -153,7 +154,7 @@ Deno.test("normalizes names across punctuation, width and case", () => {
   assertEquals(normalizeName(" ~!・ "), "")
 })
 
-Deno.test("matches names exactly, by subtitle and never ambiguously", () => {
+test("matches names exactly, by subtitle and never ambiguously", () => {
   const names = {
     "1": "강철대륙 공략전",
     "2": "순백의 예고장 ~허식의 저택~",
@@ -174,7 +175,7 @@ Deno.test("matches names exactly, by subtitle and never ambiguously", () => {
   assertEquals(matchName("파티", names), undefined)
 })
 
-Deno.test("parses event promo rows out of rendered bucket html", () => {
+test("parses event promo rows out of rendered bucket html", () => {
   const html =
     '<div class="mw-parser-output"><p>[{"_index":1,"PageName":"Reward campaigns"},' +
     '{"Id":812,"Promo":"File:Slapstick &amp; Sister.png"},{"Id":813},' +
@@ -185,7 +186,7 @@ Deno.test("parses event promo rows out of rendered bucket html", () => {
   )
 })
 
-Deno.test("falls back from event promo to the event logo", () => {
+test("falls back from event promo to the event logo", () => {
   const eventNames = { "812": "수녀님", "999": "로고만 있는 이벤트" }
   const promos = new Map([["812", "File:Nun.png"]])
   assertEquals(eventCandidates({ series: "수녀님", eventNames, promos }), [
@@ -197,10 +198,12 @@ Deno.test("falls back from event promo to the event logo", () => {
   ])
   assertEquals(
     eventCandidates({ series: "로고만 있는 이벤트", eventNames, promos }),
-    [{
-      url: "https://schaledb.com/images/eventlogo/999_Kr.webp",
-      fit: "contain",
-    }],
+    [
+      {
+        url: "https://schaledb.com/images/eventlogo/999_Kr.webp",
+        fit: "contain",
+      },
+    ],
   )
   assertEquals(
     eventCandidates({ series: "모르는 이벤트", eventNames, promos }),
@@ -208,7 +211,7 @@ Deno.test("falls back from event promo to the event logo", () => {
   )
 })
 
-Deno.test("maps main series to act and volume keys", () => {
+test("maps main series to act and volume keys", () => {
   assertEquals(mainVolumeKey("프롤로그", "part-1-to-final"), "1:0")
   assertEquals(mainVolumeKey("프롤로그", "part-2"), "2:P")
   assertEquals(mainVolumeKey("Vol.0 총학생회 편", "part-2"), "2:0")
@@ -231,7 +234,7 @@ Deno.test("maps main series to act and volume keys", () => {
   assertEquals(mainVolumeKey("알 수 없는 편", "part-2"), undefined)
 })
 
-Deno.test("reads the file after each main story volume heading", () => {
+test("reads the file after each main story volume heading", () => {
   const wikitext = `==Act 1==
 ===[[/Volume 0|Prologue]]===
 [[File:BG CS PR 02.jpg|thumb|upright|right|''Prologue'']]
@@ -263,7 +266,7 @@ no file here
   )
 })
 
-Deno.test("reads the English blurb after each main story volume heading", () => {
+test("reads the English blurb after each main story volume heading", () => {
   const wikitext = `==Act 1==
 ===[[/Volume 1|Volume 1: ''Foreclosure Task Force'']]===
 [[File:BG CS Abydos 04.jpg|thumb]]
@@ -274,10 +277,12 @@ In [[/Volume 1|Volume 1]], the remaining students of [[Abydos High School|Abydos
 `
   assertEquals(
     mainBlurbs(wikitext),
-    new Map([[
-      "1:1",
-      "In Volume 1, the remaining students of Abydos seek to avert its closure.",
-    ]]),
+    new Map([
+      [
+        "1:1",
+        "In Volume 1, the remaining students of Abydos seek to avert its closure.",
+      ],
+    ]),
   )
   assertEquals(plainWikitext("[[A|b]] [[C]] ''d''"), "b C d")
 })
@@ -288,12 +293,12 @@ const eventRows = parseEventRows(
     `{&quot;Id&quot;:839,&quot;OriginalId&quot;:839,&quot;Server&quot;:&quot;GL&quot;,&quot;NameEN&quot;:&quot;Radiant Moon, Raucous Dream&quot;}]</p>`,
 )
 
-Deno.test("reads event rows out of rendered bucket html", () => {
+test("reads event rows out of rendered bucket html", () => {
   assertEquals(eventRows.length, 3)
   assertEquals(eventRows[0].NameJP, "月華夢騒")
 })
 
-Deno.test("localizes an event from SchaleDB names, wiki rows and banners", () => {
+test("localizes an event from SchaleDB names, wiki rows and banners", () => {
   const found = eventLocalization({
     id: "839",
     rows: eventRows,
@@ -316,20 +321,19 @@ Deno.test("localizes an event from SchaleDB names, wiki rows and banners", () =>
   })
 })
 
-Deno.test("localizes nothing for an event the wiki does not list", () => {
+test("localizes nothing for an event the wiki does not list", () => {
   const found = eventLocalization({
     id: "1",
     rows: eventRows,
     names: { en: {}, ja: {} },
   })
-  assertEquals([found.en.series, found.en.summary, found.ja.series], [
-    undefined,
-    undefined,
-    undefined,
-  ])
+  assertEquals(
+    [found.en.series, found.en.summary, found.ja.series],
+    [undefined, undefined, undefined],
+  )
 })
 
-Deno.test("extracts the first file and first non-black background", () => {
+test("extracts the first file and first non-black background", () => {
   assertEquals(
     firstFile("a [[File:One Two.jpg|thumb]] [[File:Three.jpg]]"),
     "File:One Two.jpg",
@@ -353,7 +357,7 @@ Deno.test("extracts the first file and first non-black background", () => {
   assertEquals(fileCandidates(undefined), [])
 })
 
-Deno.test("resolves image info thumbnails through title normalization", () => {
+test("resolves image info thumbnails through title normalization", () => {
   const thumbUrls = parseImageInfo({
     query: {
       normalized: [{ from: "File:BG_Park.jpg", to: "File:BG Park.jpg" }],
@@ -390,23 +394,21 @@ Deno.test("resolves image info thumbnails through title normalization", () => {
   assertEquals(parseImageInfo({}), new Map())
 })
 
-Deno.test("summarizes thumbnail coverage per kind", () => {
+test("summarizes thumbnail coverage per kind", () => {
   const item = (kind: string, series: string, thumbnail?: boolean) => ({
     kind,
     series,
     ...(thumbnail ? { thumbnail: { url: "u", fit: "cover" as const } } : {}),
   })
   assertEquals(
-    thumbnailCoverage(
-      [
-        item("메인", "Vol.1", true),
-        item("메인", "Vol.1", true),
-        item("미니", "a"),
-        item("미니", "b"),
-        item("이벤트", "e", true),
-        item("이벤트", "e"),
-      ] as Parameters<typeof thumbnailCoverage>[0],
-    ),
+    thumbnailCoverage([
+      item("메인", "Vol.1", true),
+      item("메인", "Vol.1", true),
+      item("미니", "a"),
+      item("미니", "b"),
+      item("이벤트", "e", true),
+      item("이벤트", "e"),
+    ] as Parameters<typeof thumbnailCoverage>[0]),
     [
       { kind: "메인", series: 1, matched: 1, unmatched: [] },
       { kind: "미니", series: 2, matched: 0, unmatched: ["a", "b"] },
@@ -418,30 +420,26 @@ Deno.test("summarizes thumbnail coverage per kind", () => {
 // Namu nests each heading in wrappers and puts the section's content in the
 // heading's following sibling blocks.
 const section = (title: string, ...blocks: string[]) =>
-  `<div><div>&nbsp;</div><div><h2>${title}<a href="#edit">[편집]</a></h2></div><div>&nbsp;</div></div>${
-    blocks.map((block) => `<div><div>${block}</div></div>`).join("")
-  }`
+  `<div><div>&nbsp;</div><div><h2>${title}<a href="#edit">[편집]</a></h2></div><div>&nbsp;</div></div>${blocks
+    .map((block) => `<div><div>${block}</div></div>`)
+    .join("")}`
 const article = (...sections: string[]) =>
   parse(
     `<body><h1>문서</h1><div class="article">${sections.join("")}</div></body>`,
   )
 
-const titleTable =
-  `<table><tr><td><span><strong>덜렁대는 수녀님</strong><br>JA<br>EN</span></td></tr>
+const titleTable = `<table><tr><td><span><strong>덜렁대는 수녀님</strong><br>JA<br>EN</span></td></tr>
   <tr><td><iframe src="//youtube"></iframe></td></tr>
   <tr><td><details><summary>해외 버전 펼치기</summary><table>
     <tr><td><div>일본 서버 배너</div></td></tr></table></details></td></tr></table>`
-const serviceDates =
-  `<ul><li><div>일본 서비스: 2022년 2월 23일 ~ 3월 9일 <a href="https://news">공지</a></div></li></ul>`
-const quote =
-  `<blockquote><div>트리니티의 발굴구역, 경전이 발굴된다.<br>운반을 맡은 <a href="/w/a">히나타</a>였으나 사고가 났다!<a href="#fn-1">&#91;1&#93;</a><br>과연 복원은 제때 해낼 수 있을까?</div></blockquote>`
-const wikiProse =
-  `<div>트리니티를 배경으로 하는 이벤트.<a href="#fn-2">&#91;2&#93;</a></div>`
+const serviceDates = `<ul><li><div>일본 서비스: 2022년 2월 23일 ~ 3월 9일 <a href="https://news">공지</a></div></li></ul>`
+const quote = `<blockquote><div>트리니티의 발굴구역, 경전이 발굴된다.<br>운반을 맡은 <a href="/w/a">히나타</a>였으나 사고가 났다!<a href="#fn-1">&#91;1&#93;</a><br>과연 복원은 제때 해낼 수 있을까?</div></blockquote>`
+const wikiProse = `<div>트리니티를 배경으로 하는 이벤트.<a href="#fn-2">&#91;2&#93;</a></div>`
 const eventSynopsis =
   "트리니티의 발굴구역, 경전이 발굴된다. 운반을 맡은 히나타였으나 사고가 났다! 과연 복원은 제때 해낼 수 있을까?"
 const eventOptions = { plainCell: false }
 
-Deno.test("extracts the official event synopsis and stops before the service dates", () => {
+test("extracts the official event synopsis and stops before the service dates", () => {
   assertEquals(
     overviewSynopsis(
       article(
@@ -454,9 +452,8 @@ Deno.test("extracts the official event synopsis and stops before the service dat
   )
 })
 
-Deno.test("reads an event synopsis box placed after the service dates", () => {
-  const box =
-    `<table><tr><td></td><td><div><div>보더랜드 유원지의 이야기. <a href="/w/b">라브</a>가 이끄는 무리.</div></div><hr><div><span>이벤트 개요</span></div></td></tr></table>`
+test("reads an event synopsis box placed after the service dates", () => {
+  const box = `<table><tr><td></td><td><div><div>보더랜드 유원지의 이야기. <a href="/w/b">라브</a>가 이끄는 무리.</div></div><hr><div><span>이벤트 개요</span></div></td></tr></table>`
   assertEquals(
     overviewSynopsis(
       article(section("1. 개요", titleTable, serviceDates, box, wikiProse)),
@@ -466,9 +463,8 @@ Deno.test("reads an event synopsis box placed after the service dates", () => {
   )
 })
 
-Deno.test("omits the event summary without an official synopsis", () => {
-  const caption =
-    `<table><tr><td><div><span>로비 및 전투 BGM - Step of Terror</span></div></td></tr></table>`
+test("omits the event summary without an official synopsis", () => {
+  const caption = `<table><tr><td><div><span>로비 및 전투 BGM - Step of Terror</span></div></td></tr></table>`
   assertEquals(
     overviewSynopsis(
       article(section("1. 개요", titleTable, caption, serviceDates, wikiProse)),
@@ -477,16 +473,13 @@ Deno.test("omits the event summary without an official synopsis", () => {
     undefined,
   )
   assertEquals(
-    overviewSynopsis(
-      article(section("2. 등장인물", quote)),
-      eventOptions,
-    ),
+    overviewSynopsis(article(section("2. 등장인물", quote)), eventOptions),
     undefined,
   )
   assertEquals(overviewSynopsis(parse("<p>empty</p>"), eventOptions), undefined)
 })
 
-Deno.test("reads the blurb cell of a volume info box only when asked", () => {
+test("reads the blurb cell of a volume info box only when asked", () => {
   const info = `<table>
     <tr><td><span><strong>대책위원회 편</strong><br>JA</span></td></tr>
     <tr><td><img src="x"></td></tr>
@@ -519,7 +512,7 @@ const volumePage = article(
   ),
 )
 
-Deno.test("reads a chapter intro by its own anchor", () => {
+test("reads a chapter intro by its own anchor", () => {
   assertEquals(
     chapterIntro(volumePage, "1장 기묘한 하루"),
     "폐교를 막기 위해 세워진 대책위원회.",
@@ -530,7 +523,7 @@ Deno.test("reads a chapter intro by its own anchor", () => {
   )
 })
 
-Deno.test("omits a chapter intro for a missing anchor or a section without a box", () => {
+test("omits a chapter intro for a missing anchor or a section without a box", () => {
   assertEquals(chapterIntro(volumePage, "9장 없는 장"), undefined)
   assertEquals(chapterIntro(volumePage, "2장 잃은 것"), undefined)
   assertEquals(chapterIntro(volumePage, "업데이트 정보"), undefined)
@@ -539,7 +532,7 @@ Deno.test("omits a chapter intro for a missing anchor or a section without a box
 const link = (url: string) => ({ label: "l", url })
 const volumeUrl = "https://namu.wiki/w/vol1"
 
-Deno.test("picks the namu pages that summarize an item", () => {
+test("picks the namu pages that summarize an item", () => {
   assertEquals(
     summarySources({
       kind: "메인",
@@ -584,7 +577,7 @@ Deno.test("picks the namu pages that summarize an item", () => {
   )
 })
 
-Deno.test("prefers the chapter intro and falls back to the volume blurb", () => {
+test("prefers the chapter intro and falls back to the volume blurb", () => {
   const withBlurb = article(
     section(
       "1. 개요",
@@ -613,7 +606,7 @@ Deno.test("prefers the chapter intro and falls back to the volume blurb", () => 
   )
 })
 
-Deno.test("omits a summary that is not Korean", () => {
+test("omits a summary that is not Korean", () => {
   const japanese = article(
     section(
       "4.1. 1장 기묘한 하루",
@@ -633,7 +626,7 @@ Deno.test("omits a summary that is not Korean", () => {
   )
 })
 
-Deno.test("summarizes summary coverage per kind", () => {
+test("summarizes summary coverage per kind", () => {
   assertEquals(
     summaryCoverage([
       { kind: "메인", summary: "a" },
@@ -659,7 +652,7 @@ const bannerHtml = /*html*/ `
 <a href="/w/블루 아카이브/이벤트/벚꽃만발 축제대소동!"><img alt="벚꽃만발축제대소동 banner" src="//i.namu.wiki/i/promo.webp"></a>
 `
 
-Deno.test("reads Korean event banners from the namu event navbox", () => {
+test("reads Korean event banners from the namu event navbox", () => {
   assertEquals(
     [...parseEventBanners(parse(bannerHtml))],
     [
@@ -670,26 +663,32 @@ Deno.test("reads Korean event banners from the namu event navbox", () => {
   )
 })
 
-Deno.test("finds an event banner by its namu link, then by name", () => {
+test("finds an event banner by its namu link, then by name", () => {
   const banners = parseEventBanners(parse(bannerHtml))
   const link = (title: string) => ({
     label: "나무위키",
-    url: `https://namu.wiki/w/${
-      encodeURIComponent(`블루 아카이브/이벤트/${title}`)
-    }`,
+    url: `https://namu.wiki/w/${encodeURIComponent(
+      `블루 아카이브/이벤트/${title}`,
+    )}`,
   })
   assertEquals(
-    eventBannerFor({
-      series: "벚꽃만발",
-      links: [link("벚꽃만발 축제대소동!")],
-    }, banners),
+    eventBannerFor(
+      {
+        series: "벚꽃만발",
+        links: [link("벚꽃만발 축제대소동!")],
+      },
+      banners,
+    ),
     "https://i.namu.wiki/i/kr01.webp",
   )
   assertEquals(
-    eventBannerFor({
-      series: "메인 스토리 연계 이벤트 데카그라마톤 결전",
-      links: [link("데카그라마톤 결전")],
-    }, banners),
+    eventBannerFor(
+      {
+        series: "메인 스토리 연계 이벤트 데카그라마톤 결전",
+        links: [link("데카그라마톤 결전")],
+      },
+      banners,
+    ),
     "https://i.namu.wiki/i/kr54.webp",
   )
   assertEquals(
@@ -720,34 +719,51 @@ const storyCardsHtml = /*html*/ `
 <table><tbody><tr><td><a id="인연"></a><img src="//i.namu.wiki/i/profile.webp" alt="이부키프로필"></td></tr></tbody></table>
 `
 
-Deno.test("reads mini and group story cards with their Korean blurbs", () => {
-  assertEquals([...parseStoryCards(parse(storyCardsHtml))], [
-    ["만마전의 붉은 겨울 순회록", {
-      image: "https://i.namu.wiki/i/mini01.webp",
-      summary: "세간에 알려지지 않았던 만마전의 비밀스러운 순회록.",
-    }],
-    ["용궁으로 가는 길", {
-      image: "https://i.namu.wiki/i/mini17.webp",
-      summary: undefined,
-    }],
-    ["Cleaning&Clearing", {
-      image: "https://i.namu.wiki/i/group02.webp",
-      summary: "맡은 임무는 무엇이든 해낸다!",
-    }],
-  ])
+test("reads mini and group story cards with their Korean blurbs", () => {
+  assertEquals(
+    [...parseStoryCards(parse(storyCardsHtml))],
+    [
+      [
+        "만마전의 붉은 겨울 순회록",
+        {
+          image: "https://i.namu.wiki/i/mini01.webp",
+          summary: "세간에 알려지지 않았던 만마전의 비밀스러운 순회록.",
+        },
+      ],
+      [
+        "용궁으로 가는 길",
+        {
+          image: "https://i.namu.wiki/i/mini17.webp",
+          summary: undefined,
+        },
+      ],
+      [
+        "Cleaning&Clearing",
+        {
+          image: "https://i.namu.wiki/i/group02.webp",
+          summary: "맡은 임무는 무엇이든 해낸다!",
+        },
+      ],
+    ],
+  )
 })
 
-Deno.test("finds a story card by its link anchor, then by name", () => {
+test("finds a story card by its link anchor, then by name", () => {
   const cards = parseStoryCards(parse(storyCardsHtml))
   const storyPage = "https://namu.wiki/w/블루 아카이브/스토리"
   assertEquals(
-    storyCardFor({
-      series: "만마전의 붉은 겨울 순회록",
-      links: [{
-        label: "나무위키",
-        url: `${storyPage}#${encodeURIComponent("만마전의 붉은 겨울 순회록")}`,
-      }],
-    }, cards)?.image,
+    storyCardFor(
+      {
+        series: "만마전의 붉은 겨울 순회록",
+        links: [
+          {
+            label: "나무위키",
+            url: `${storyPage}#${encodeURIComponent("만마전의 붉은 겨울 순회록")}`,
+          },
+        ],
+      },
+      cards,
+    )?.image,
     "https://i.namu.wiki/i/mini01.webp",
   )
   assertEquals(
@@ -757,7 +773,7 @@ Deno.test("finds a story card by its link anchor, then by name", () => {
   assertEquals(storyCardFor({ series: "수행부", links: [] }, cards), undefined)
 })
 
-Deno.test("falls back to the event story box after the overview", () => {
+test("falls back to the event story box after the overview", () => {
   const eventUrl = "https://namu.wiki/w/e"
   const storyBox = chapterBox(
     "축제대소동",
@@ -788,7 +804,7 @@ Deno.test("falls back to the event story box after the overview", () => {
   )
 })
 
-Deno.test("reads the banner image of a volume info box", () => {
+test("reads the banner image of a volume info box", () => {
   const info = `<table>
     <tr><td><span><strong>불꽃과 그림자 편</strong> 炎と影編</span></td></tr>
     <tr><td><span><img src="data:image/svg+xml;base64,PHN2Zz4=">
@@ -811,14 +827,14 @@ Deno.test("reads the banner image of a volume info box", () => {
   )
 })
 
-Deno.test("parseGlobalServiceDate reads the info box announcement of an event page", () => {
+test("parseGlobalServiceDate reads the info box announcement of an event page", () => {
   const page = parse(
     "<div>일본 서비스: 2026년 6월 24일 ~ 7월 8일 공지 글로벌 서비스: 2026년 10월 13일 ~ 2026년 10월 27일</div>",
   )
   assertEquals(parseGlobalServiceDate(page), "2026-10-13")
 })
 
-Deno.test("parseGlobalServiceDate returns nothing without a global announcement", () => {
+test("parseGlobalServiceDate returns nothing without a global announcement", () => {
   assertEquals(
     parseGlobalServiceDate(parse("<div>일본 서비스: 2026년 6월 24일</div>")),
     undefined,

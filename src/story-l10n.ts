@@ -27,11 +27,11 @@ export const localizeStory = <T extends Localizable>(
     ...item,
     ...(series
       ? {
-        series,
-        chapter: series,
-        title: series,
-        label: `${series} · ${item.episodes}`,
-      }
+          series,
+          chapter: series,
+          title: series,
+          label: `${series} · ${item.episodes}`,
+        }
       : {}),
     ...(local.summary ? { summary: local.summary } : {}),
     ...(local.thumbnail ? { thumbnail: local.thumbnail } : {}),
@@ -43,7 +43,9 @@ export const detectLocale = (
   languages: readonly string[],
 ): Locale => {
   const find = (tag: string) => locales.find((locale) => locale === tag)
-  return find(saved ?? "") ??
+  return (
+    find(saved ?? "") ??
     languages.flatMap((language) => find(language.slice(0, 2)) ?? []).at(0) ??
     "ko"
+  )
 }

@@ -1,5 +1,4 @@
-/// <reference lib="deno.ns" />
-
+import { test } from "vite-plus/test"
 import { assertEquals, assertThrows } from "@std/assert"
 import {
   eraseStoryHistory,
@@ -24,7 +23,7 @@ const memoryStorage = () => {
   } satisfies StoryHistoryStorage
 }
 
-Deno.test("serializes and parses read story history", () => {
+test("serializes and parses read story history", () => {
   const source = serializeStoryHistory(["story-b", "story-a", "story-b"])
 
   assertEquals(
@@ -33,17 +32,19 @@ Deno.test("serializes and parses read story history", () => {
   )
 })
 
-Deno.test("ignores imported history IDs that are not in the story list", () => {
+test("ignores imported history IDs that are not in the story list", () => {
   assertEquals(
-    [...parseStoryHistory(
-      JSON.stringify({ readItemIds: ["known", "missing"] }),
-      new Set(["known"]),
-    )],
+    [
+      ...parseStoryHistory(
+        JSON.stringify({ readItemIds: ["known", "missing"] }),
+        new Set(["known"]),
+      ),
+    ],
     ["known"],
   )
 })
 
-Deno.test("persists and erases read story history", () => {
+test("persists and erases read story history", () => {
   const storage = memoryStorage()
 
   saveStoryHistory({ storage, readItemIds: ["story-a"] })
@@ -53,7 +54,7 @@ Deno.test("persists and erases read story history", () => {
   assertEquals(storage.getItem(storyHistoryStorageKey), null)
 })
 
-Deno.test("rejects malformed imported history", () => {
+test("rejects malformed imported history", () => {
   assertThrows(
     () => parseStoryHistory(JSON.stringify({ readItemIds: [1] })),
     Error,

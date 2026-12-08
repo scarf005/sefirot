@@ -70,9 +70,10 @@ const layoutLanes = (
   lanePitch: number,
 ) =>
   lanes
-    .filter((lane) =>
-      lane.id === "main" ||
-      items.some((item) => laneForItem(item).id === lane.id)
+    .filter(
+      (lane) =>
+        lane.id === "main" ||
+        items.some((item) => laneForItem(item).id === lane.id),
     )
     .reduce<LaneColumn[]>((columns, lane) => {
       const collapsed = collapsedLaneIds.has(lane.id)
@@ -86,7 +87,10 @@ const layoutLanes = (
 
 export const layoutStoryGraph = <T extends StoryItem>(
   allItems: T[],
-  { collapsedLaneIds = new Set<string>(), lanePitch = normalLanePitch }: {
+  {
+    collapsedLaneIds = new Set<string>(),
+    lanePitch = normalLanePitch,
+  }: {
     collapsedLaneIds?: ReadonlySet<string>
     lanePitch?: number
   } = {},
@@ -97,8 +101,8 @@ export const layoutStoryGraph = <T extends StoryItem>(
   )
   const lastColumn = columns.at(-1)!
   const width = lastColumn.center + lastColumn.width / 2 + graphSidePadding
-  const items = allItems.filter((item) =>
-    !collapsedLaneIds.has(laneForItem(item).id)
+  const items = allItems.filter(
+    (item) => !collapsedLaneIds.has(laneForItem(item).id),
   )
   const rows = assignRows(items)
   const rowHeights: number[] = []

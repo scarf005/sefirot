@@ -31,9 +31,9 @@ export const lanes: Lane[] = [
 const laneById = new Map(lanes.map((lane) => [lane.id, lane]))
 
 const textOf = (item: StoryItem) => {
-  return `${item.series} ${item.chapter} ${item.title} ${item.label} ${
-    item.notes.join(" ")
-  }`
+  return `${item.series} ${item.chapter} ${item.title} ${item.label} ${item.notes.join(
+    " ",
+  )}`
 }
 
 const includesAny = (text: string, keywords: string[]) => {
@@ -53,7 +53,8 @@ export const laneForItem = (item: StoryItem) => {
       "말쿠트",
       "데카그라마톤 결전",
     ])
-  ) return laneById.get("main")!
+  )
+    return laneById.get("main")!
   if (
     includesAny(text, [
       "산해경",
@@ -64,7 +65,8 @@ export const laneForItem = (item: StoryItem) => {
       "오욕내강",
       "월화몽소",
     ])
-  ) return laneById.get("shanhaijing")!
+  )
+    return laneById.get("shanhaijing")!
   if (includesAny(text, ["붉은겨울", "227", "이반 쿠팔라", "테르마이"])) {
     return laneById.get("red-winter")!
   }
@@ -76,7 +78,8 @@ export const laneForItem = (item: StoryItem) => {
       "여름특수작전",
       "Say-Bing",
     ])
-  ) return laneById.get("valkyrie")!
+  )
+    return laneById.get("valkyrie")!
   if (includesAny(text, ["하이랜더", "Pray-Ball"])) {
     return laneById.get("highlander")!
   }
@@ -88,7 +91,8 @@ export const laneForItem = (item: StoryItem) => {
       "위작",
       "사감대",
     ])
-  ) return laneById.get("wildhunt")!
+  )
+    return laneById.get("wildhunt")!
   if (
     includesAny(text, [
       "백귀야행",
@@ -101,7 +105,8 @@ export const laneForItem = (item: StoryItem) => {
       "와글와글",
       "백에서 피어난",
     ])
-  ) return laneById.get("hyakkiyako")!
+  )
+    return laneById.get("hyakkiyako")!
   if (includesAny(text, ["아비도스", "대책위원회", "Sheside", "아페리티프"])) {
     return laneById.get("abydos")!
   }
@@ -121,7 +126,8 @@ export const laneForItem = (item: StoryItem) => {
       "팬데믹",
       "신춘광상곡",
     ])
-  ) return laneById.get("gehenna")!
+  )
+    return laneById.get("gehenna")!
   if (
     includesAny(text, [
       "밀레니엄",
@@ -140,7 +146,8 @@ export const laneForItem = (item: StoryItem) => {
       "동인",
       "프레나파테스",
     ])
-  ) return laneById.get("millennium")!
+  )
+    return laneById.get("millennium")!
   if (
     includesAny(text, [
       "트리니티",
@@ -154,7 +161,8 @@ export const laneForItem = (item: StoryItem) => {
       "티파티",
       "르네상스",
     ])
-  ) return laneById.get("trinity")!
+  )
+    return laneById.get("trinity")!
   return laneById.get("other")!
 }
 

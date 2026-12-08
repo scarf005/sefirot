@@ -1,5 +1,4 @@
-/// <reference lib="deno.ns" />
-
+import { test } from "vite-plus/test"
 import { assertEquals } from "@std/assert"
 import { detectLocale, localizeStory } from "./story-l10n.ts"
 
@@ -21,7 +20,7 @@ const item = {
   },
 }
 
-Deno.test("keeps the Korean base for ko and for locales without data", () => {
+test("keeps the Korean base for ko and for locales without data", () => {
   assertEquals(localizeStory(item, "ko"), item)
   assertEquals(localizeStory({ ...item, l10n: undefined }, "en"), {
     ...item,
@@ -29,7 +28,7 @@ Deno.test("keeps the Korean base for ko and for locales without data", () => {
   })
 })
 
-Deno.test("overrides names, summary and image for a locale", () => {
+test("overrides names, summary and image for a locale", () => {
   const en = localizeStory(item, "en")
   assertEquals(
     [en.series, en.chapter, en.title, en.label, en.summary, en.thumbnail.url],
@@ -44,16 +43,15 @@ Deno.test("overrides names, summary and image for a locale", () => {
   )
 })
 
-Deno.test("falls back per field when a locale lacks a summary or image", () => {
+test("falls back per field when a locale lacks a summary or image", () => {
   const ja = localizeStory(item, "ja")
-  assertEquals([ja.series, ja.summary, ja.thumbnail.url], [
-    "美食研究会",
-    "식도락",
-    "ko.webp",
-  ])
+  assertEquals(
+    [ja.series, ja.summary, ja.thumbnail.url],
+    ["美食研究会", "식도락", "ko.webp"],
+  )
 })
 
-Deno.test("detects the saved locale before the browser languages", () => {
+test("detects the saved locale before the browser languages", () => {
   assertEquals(detectLocale("ja", ["en-US"]), "ja")
   assertEquals(detectLocale(null, ["fr-FR", "en-US"]), "en")
   assertEquals(detectLocale("xx", ["ja"]), "ja")
